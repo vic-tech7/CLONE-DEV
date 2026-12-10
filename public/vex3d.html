@@ -1,0 +1,233 @@
+<!doctype html><html><head><script>
+/* ported to VECGAME by CHAD FDEV x VECTOR TECH — ?game=N picks the game */
+try{const q=new URLSearchParams(location.search).get('game');const n=parseInt(q,10);if(!isNaN(n))window.GAME=n}catch(e){}
+</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>VEX 3D Pack</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;font:700 15px system-ui;touch-action:none;user-select:none;-webkit-user-select:none}canvas{width:100%;height:100%;display:block}
+#hud{position:fixed;left:12px;top:10px;right:12px;text-shadow:0 1px 4px #000;white-space:pre-line}
+#tag{position:fixed;left:12px;bottom:10px;font:600 10px system-ui;color:#ffffff88;text-shadow:0 1px 3px #000;pointer-events:none}
+#fs{position:fixed;right:16px;top:44px;width:44px;height:44px;border-radius:10px;border:1px solid #fff6;background:#0008;color:#fff;font:800 16px system-ui;touch-action:none}
+#act{position:fixed;right:20px;bottom:24px;width:86px;height:86px;border-radius:50%;border:2px solid #fff;background:#e334;color:#fff;font:800 14px system-ui;touch-action:none}
+#msg{position:fixed;inset:0;background:#000a;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;overflow:auto}
+#msg[hidden]{display:none}
+#go{border:0;border-radius:30px;padding:12px 36px;background:#8b5cff;color:#fff;font:800 18px system-ui;margin-top:10px}
+#cr{font:600 11px Manrope,system-ui;color:#16fff6;margin-top:14px;letter-spacing:1px}
+#x{position:fixed;left:50%;top:50%;translate:-50% -50%;font:28px monospace;pointer-events:none}</style></head><body>
+<canvas id="c"></canvas><div id="hud"></div><div id="x"></div><div id="tag">VEX·3D — CHAD FDEV × VECTOR TECH</div>
+<button id="fs" title="Fullscreen (F)">⛶</button><button id="act">ACTION</button>
+<div id="msg"><h2 id="t"></h2><p id="p"></p><button id="go">PLAY</button><p id="cr">VEX 3D PACK · original demo by CHAD FDEV × VECTOR TECH · collab with CLONE.DEV</p></div>
+<script>
+const $=i=>document.getElementById(i),cv=$('c'),gl=cv.getContext('webgl',{antialias:true});if(!gl){$('p').textContent='This browser cannot run 3D.';throw 0}
+const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o},pg=gl.createProgram();
+gl.attachShader(pg,sh(35633,'attribute vec3 p,n;uniform mat4 P,M;varying vec3 N;varying float D;void main(){gl_Position=P*M*vec4(p,1.);N=mat3(M)*n;D=gl_Position.w;}'));
+gl.attachShader(pg,sh(35632,'precision mediump float;varying vec3 N;varying float D;uniform vec3 C,F;uniform float E;void main(){vec3 n=normalize(N),l=normalize(vec3(.4,.85,.45));float d=max(dot(n,l),0.),s=pow(max(reflect(-l,n).z,0.),20.);vec3 c=C*(.32+.2*n.y+.7*d)+s*.3;c=mix(c,C,E);gl_FragColor=vec4(mix(c,F,smoothstep(18.,70.,D)),1.);}'));
+gl.linkProgram(pg);gl.useProgram(pg);gl.enable(gl.DEPTH_TEST);const U=n=>gl.getUniformLocation(pg,n),uP=U('P'),uM=U('M'),uC=U('C'),uF=U('F'),uE=U('E'),aP=gl.getAttribLocation(pg,'p'),aN=gl.getAttribLocation(pg,'n');gl.enableVertexAttribArray(aP);gl.enableVertexAttribArray(aN);
+const mesh=a=>{const b=gl.createBuffer();gl.bindBuffer(34962,b);gl.bufferData(34962,new Float32Array(a),35044);return{b,n:a.length/6}},Q=[[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]];
+function lathe(f,R,S2){const a=[];for(let i=0;i<R;i++)for(let j=0;j<S2;j++)for(const[u,v]of Q){const[r,y,nr,ny]=f((i+u)/R),t=(j+v)/S2*6.2832,x=Math.cos(t),z=Math.sin(t);a.push(x*r,y,z*r,x*nr,ny,z*nr)}return mesh(a)}
+const SPH=lathe(t=>{const q=(t-.5)*3.14159,c=Math.cos(q),s=Math.sin(q);return[c,s,c,s]},10,14),CYL=lathe(t=>[1,t,1,0],1,14),
+BOX=(()=>{const a=[];for(let k=0;k<3;k++)for(const s of[-1,1])for(const[u,v]of Q){const p=[0,0,0],n=[0,0,0];p[k]=s*.5;p[(k+1)%3]=u-.5;p[(k+2)%3]=v-.5;n[k]=s;a.push(...p,...n)}return mesh(a)})();
+const mul=(a,b)=>{const o=[];for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o},T=(x,y,z)=>[1,0,0,0,0,1,0,0,0,0,1,0,x,y,z,1],RY=a=>{const c=Math.cos(a),s=Math.sin(a);return[c,0,-s,0,0,1,0,0,s,0,c,0,0,0,0,1]},RX=a=>{const c=Math.cos(a),s=Math.sin(a);return[1,0,0,0,0,c,s,0,0,-s,c,0,0,0,0,1]},SC=(x,y,z)=>[x,0,0,0,0,y,0,0,0,0,z,0,0,0,0,1];
+function dr(m,M,c,e=0){gl.bindBuffer(34962,m.b);gl.vertexAttribPointer(aP,3,5126,false,24,0);gl.vertexAttribPointer(aN,3,5126,false,24,12);gl.uniformMatrix4fv(uM,false,M);gl.uniform3fv(uC,c);gl.uniform1f(uE,e);gl.drawArrays(4,0,m.n)}
+const B=(x,y,z,w,h,d,c,a=0,e=0)=>dr(BOX,mul(mul(T(x,y,z),RY(a)),SC(w,h,d)),c,e);
+const S=(x,y,z,r,c,e=0,ry=r,rz=r)=>dr(SPH,[r,0,0,0,0,ry,0,0,0,0,rz,0,x,y,z,1],c,e);
+function C(a,b,r,c,e=0){const y=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],l=Math.hypot(...y)||1,u=y.map(v=>v/l);let x=Math.abs(u[2])>.99?[1,0,0]:[u[1],-u[0],0];const k=Math.hypot(...x);x=x.map(v=>v/k);const z=[x[1]*u[2]-x[2]*u[1],x[2]*u[0]-x[0]*u[2],x[0]*u[1]-x[1]*u[0]];dr(CYL,[x[0]*r,x[1]*r,x[2]*r,0,...y,0,z[0]*r,z[1]*r,z[2]*r,0,...a,1],c,e)}
+const rnd=(a,b)=>a+Math.random()*(b-a),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),hyp=Math.hypot;
+const red=[.85,.12,.1],blue=[.1,.4,.9],gold=[1,.75,.1],white=[.9,.9,.92],dark=[.08,.08,.1];
+/* audio */
+let AC=null;const beep=(f=.4,d=.08,type='square',v=.12)=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}};
+let buzzN=null;const buzz=on=>{try{if(on&&!buzzN){AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain(),l=AC.createOscillator(),lg=AC.createGain();o.type='sawtooth';o.frequency.value=120;g.gain.value=.012;l.frequency.value=7.3;lg.gain.value=.006;l.connect(lg);lg.connect(g.gain);o.connect(g);g.connect(AC.destination);o.start();l.start();buzzN={o,l}}if(!on&&buzzN){try{buzzN.o.stop();buzzN.l.stop()}catch(e){}buzzN=null}}catch(e){}};
+/* input */
+const KEYS={},KD={},joy={x:0,y:0},aim={yaw:0,pitch:0},P={};
+const code=e=>{const c=e.code||'';if(c.startsWith('Key'))return c[3].toLowerCase();if(c.startsWith('Digit'))return c[5];if(c.startsWith('Arrow'))return'arrow'+c[5].toLowerCase()+c.slice(6).toLowerCase();const k=(e.key||'').toLowerCase();return k===' '?'space':k};
+const toggleFS=()=>{const el=document.documentElement;try{if(document.fullscreenElement)document.exitFullscreen();else if(el.requestFullscreen)el.requestFullscreen()}catch(e){}};
+addEventListener('keydown',e=>{const k=code(e);if(['space','enter'].includes(k)||k.startsWith('arrow')||['w','a','s','d','q','e','f','z','x','c'].includes(k))e.preventDefault();if(e.repeat)return;KEYS[k]=1;KD[k]=1;if(k==='f')toggleFS()});
+addEventListener('keyup',e=>{delete KEYS[code(e)]});
+const PC=matchMedia('(hover:hover) and (pointer:fine)').matches;if(PC)$('act').style.display='none';
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);P[e.pointerId]={x:e.clientX,y:e.clientY,mx:e.clientX,my:e.clientY,move:!PC&&e.clientX<=innerWidth/2,t:Date.now()}};
+cv.onpointermove=e=>{const p=P[e.pointerId];if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;if(p.move){joy.x=cl(dx/50,-1,1);joy.y=cl(-dy/50,-1,1)}else{aim.yaw-=dx*.005;aim.pitch=cl(aim.pitch-dy*.004,-1.2,1.2)}p.x=e.clientX;p.y=e.clientY};
+cv.onpointerup=cv.onpointercancel=e=>{const p=P[e.pointerId];if(p){if(p.move)joy.x=joy.y=0;else if(Date.now()-p.t<220&&hyp(e.clientX-p.mx,e.clientY-p.my)<6)KD.click=1}delete P[e.pointerId]};
+$('act').onpointerdown=e=>{e.preventDefault();$('act').setPointerCapture(e.pointerId);KD.click=1};$('act').onpointerup=$('act').onpointercancel=()=>{};
+$('fs').onclick=toggleFS;
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)menu(GAMES[idx][0],'Paused','RESUME');buzz(false)});
+/* camera */
+let proj,camInv=null;
+const cam=(x,y,z,p=0,a=0)=>{camInv=mul(mul(T(x,y,z),RY(a)),RX(p));gl.uniformMatrix4fv(uP,false,mul(proj,mul(mul(RX(-p),RY(-a)),T(-x,-y,-z))))};
+const fpm=(M,c,e=0)=>dr(BOX,mul(camInv||[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],M),c,e);
+/* game registry */
+const GAMES=[
+['Craft Block 3D','Build in a blocky sandbox. WASD move, drag to look (or Z/C turn), Space jump, E or click places a block, Q breaks. Keys 1-5 pick the material.',CraftBlock],
+['Backrooms 3D','Endless yellow rooms. Find all 6 glowing exits before time runs out. WASD move, drag to look (or Z/C turn), arrows also move.',Backrooms],
+['Open City Drive 3D','Free-roam neon city. Drive with WASD or arrows, press E to leave or enter the car, collect the glowing cash before time runs out.',CityDrive],
+['VEX Drift 3D','Neon highway racer from the VEX lab. A/D or arrows steer, weave through traffic, speed keeps building.',Drift],['Cube Golf 3D','Three neon putting greens. Z C or drag to aim, hold Space or tap ACTION to charge, release to putt.',CubeGolf],['Tennis 3D','Beat the CPU to 5 points on a blue hard court. A/D or arrows move, Space, Enter or ACTION to serve.',Tennis]];
+let G,score=0,running=false,idx=cl(Number(window.GAME)||0,0,5),over=false;
+const reset=()=>{score=0;aim.yaw=0;aim.pitch=0;for(const k in KD)delete KD[k];G=GAMES[idx][2]()};
+function menu(title,text,btn){running=false;buzz(false);$('msg').hidden=false;$('t').textContent=title;$('p').textContent=text;$('go').textContent=btn}
+$('go').onclick=()=>{if(over){reset();over=false}$('msg').hidden=true;running=true;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}$('go').blur();window.focus()};
+let last;
+function frame(now){const d=Math.min(.04,(now-(last||now))/1000);last=now;
+if(running){const ok=G.up(d);for(const k in KD)delete KD[k];if(!ok){over=true;const m=typeof G.gameOver==='function'?G.gameOver():(G.gameOver||('Game over. Score '+Math.floor(score)));menu(GAMES[idx][0],m,'PLAY AGAIN')}}
+const r=Math.min(devicePixelRatio||1,1.5),w=cv.clientWidth*r|0,h=cv.clientHeight*r|0;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}gl.viewport(0,0,w,h);const k=G.sky;gl.clearColor(...k,1);gl.clear(16640);gl.uniform3fv(uF,k);const a=w/h,f=1/Math.tan(a<1?.68:.52);proj=[f/a,0,0,0,0,f,0,0,0,0,-1.002,-1,0,0,-.2,0];G.draw();
+$('hud').textContent=G.info?G.info()+'':'';requestAnimationFrame(frame)}
+/* ============ CRAFT BLOCK 3D (voxel sandbox) ============ */
+function CraftBlock(){const F={fp:1,sky:[.55,.8,.95]},W=24,BK=new Map();
+const types=['Grass','Dirt','Stone','Wood','Glow'],matMap=[0,1,2,3,5];
+const COL={0:[.35,.65,.3],1:[.5,.36,.22],2:[.55,.55,.58],3:[.45,.3,.16],4:[.28,.5,.24],5:[1,.85,.3]};
+let mat=0,px=2,pz=2,foot=0,vy=0;
+const key=(x,y,z)=>x+'|'+y+'|'+z,add=(x,y,z,t)=>BK.set(key(x,y,z),t);
+for(let i=0;i<26;i++){const cx=Math.round(rnd(-9,9)),cz=Math.round(rnd(-9,9)),h=Math.random()<.3?2:1;for(let y=1;y<=h;y++)add(cx,y,cz,y===h?0:1)}
+for(const[cx,cz]of[[-6,-6],[7,-4],[5,8],[-8,7],[10,10],[-11,-2],[2,-11],[-3,12]]){for(let y=1;y<=3;y++)add(cx,y,cz,3);for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++)for(let y=3;y<=4;y++)if(Math.abs(dx)+Math.abs(dz)<2)add(cx+dx,y,cz+dz,4)}
+const top=(x,z)=>{const gx=Math.floor(x),gz=Math.floor(z);for(let y=9;y>=0;y--)if(BK.has(key(gx,y,gz)))return y+1;return 0};
+foot=top(px,pz);
+const rayCell=()=>{const dx=-Math.sin(aim.yaw)*Math.cos(aim.pitch),dy=Math.sin(aim.pitch),dz=-Math.cos(aim.yaw)*Math.cos(aim.pitch);let last=[Math.floor(px),0,Math.floor(pz)];
+for(let t=.5;t<6;t+=.09){const q=[px+dx*t,foot+1.62+dy*t,pz+dz*t];const k2=key(Math.floor(q[0]),Math.floor(q[1]),Math.floor(q[2]));if(BK.has(k2))return{hit:k2,last};if(q[1]<=.03)return{hit:null,last:[Math.floor(q[0]),0,Math.floor(q[2])]};last=[Math.floor(q[0]),Math.floor(q[1]),Math.floor(q[2])]}return{hit:null,last}};
+F.up=d=>{aim.yaw+=((KEYS.z?1:0)-(KEYS.c?1:0))*1.8*d;
+const sy=Math.sin(aim.yaw),cy=Math.cos(aim.yaw),f=(KEYS.w||KEYS.arrowup?1:0)-(KEYS.s||KEYS.arrowdown?1:0),r=(KEYS.d||KEYS.arrowright?1:0)-(KEYS.a||KEYS.arrowleft?1:0);
+let mx=-sy*f+cy*r+joy.x,mz=-cy*f-sy*r-joy.y;const l=hyp(mx,mz);if(l>1){mx/=l;mz/=l}
+const sp=5.2,tryMove=(nx,nz)=>top(nx,nz)<=foot+.55;
+let X=cl(px+mx*sp*d,-W/2+1,W/2-1),Z=cl(pz+mz*sp*d,-W/2+1,W/2-1);
+if(tryMove(X,Z)){px=X;pz=Z}else if(tryMove(X,pz))px=X;else if(tryMove(px,Z))pz=Z;
+const H=top(px,pz);
+if(foot<=H+.01&&vy<=0){foot=H;vy=0;if(KD.space){vy=7.4;beep(.25,.05,'sine',.05)}}else{vy-=20*d;foot+=vy*d;if(foot<H){foot=H;vy=0}}
+const dg=['1','2','3','4','5'].find(k=>KD[k]);if(dg)mat=+dg-1;
+if(!dg&&(KD.e||KD.click||KD.q)){const{hit,last}=rayCell();
+if(KD.q&&hit){const[x,y]=hit.split('|').map(Number);if(y>0){BK.delete(hit);beep(.18,.06,'square',.08)}}
+else if((KD.e||KD.click)&&!hit&&last&&!BK.has(key(...last))){add(...last,matMap[mat]);beep(.3,.05,'sine',.08)}
+else if((KD.e||KD.click)&&hit){const[x,y,z]=hit.split('|').map(Number);if(!BK.has(key(x,y+1,z))){add(x,y+1,z,matMap[mat]);beep(.3,.05,'sine',.08)}}}
+return true};
+F.info=()=>'Sandbox · Blocks '+BK.size+' · Material: '+types[mat]+' (1-5)\nWASD move · drag/Z C look · Space jump · E place · Q break';
+F.draw=()=>{cam(px,foot+1.62,pz,aim.pitch,aim.yaw);B(0,-.5,0,W+16,1,W+16,[.32,.5,.28]);B(0,4,pz,W+16,.2,W+16,[.8,.9,1],0,.0);
+for(const[k,t]of BK){const[x,y,z]=k.split('|').map(Number);if(hyp(x-px,z-pz)>21)continue;const isTop=!BK.has(key(x,y+1,z));const c=t===0?(isTop?COL[0]:COL[1]):COL[t];B(x+.5,y+.5,z+.5,1.002,1.002,1.002,c,0,t===5?.55:0)}
+const bob=Math.sin(performance.now()/220)*.02;fpm(mul(T(.42,-.42+bob,-.9),mul(RY(-.3),SC(.18,.18,.18))),COL[matMap[mat]],mat===4?.5:0);fpm(mul(T(.42,-.68+bob,-.72),mul(RY(-.25),SC(.1,.28,.1))),[.85,.65,.45])};
+return F}
+/* ============ BACKROOMS 3D ============ */
+function Backrooms(){const F={fp:1,sky:[.045,.04,.018]},N=17,CS=4,M=[];let px=CS*1.5,pz=CS*1.5,exits=[],left=110,flick=1;
+for(let i=0;i<N;i++)M.push(new Array(N).fill(1));
+const carve=(x,z)=>{M[z][x]=0;const dirs=[[2,0],[-2,0],[0,2],[0,-2]].sort(()=>Math.random()-.5);for(const[dx,dz]of dirs){const nx=x+dx,nz=z+dz;if(nx>0&&nx<N-1&&nz>0&&nz<N-1&&M[nz][nx]===1){M[z+dz/2][x+dx/2]=0;carve(nx,nz)}}};
+carve(1,1);
+for(let i=0;i<80;i++){const x=1+Math.floor(rnd(1,N-1)),z=1+Math.floor(rnd(1,N-1));if(M[z][x]===1&&((M[z][x-1]===0&&M[z][x+1]===0)||(M[z-1]&&M[z-1][x]===0&&M[z+1]&&M[z+1][x]===0)))M[z][x]=0}
+const cells=[];for(let z=1;z<N-1;z+=2)for(let x=1;x<N-1;x+=2)if(M[z][x]===0)cells.push([x,z]);
+let pool=cells.filter(([a,b])=>hyp(a-1,b-1)>8);
+for(let i=0;i<6&&pool.length;i++){const[a,b]=pool.splice(Math.random()*pool.length|0,1)[0];exits.push({x:a*CS+CS/2,z:b*CS+CS/2,got:false})}
+const wall=(x,z)=>{const gx=Math.floor(x/CS),gz=Math.floor(z/CS);return(gz<0||gz>=N||gx<0||gx>=N)?1:M[gz][gx]};
+F.up=d=>{aim.yaw+=((KEYS.z?1:0)-(KEYS.c?1:0))*1.6*d;
+const sy=Math.sin(aim.yaw),cy=Math.cos(aim.yaw),f=((KEYS.w||KEYS.arrowup?1:0)-(KEYS.s||KEYS.arrowdown?1:0))+joy.y,r=((KEYS.d||KEYS.arrowright?1:0)-(KEYS.a||KEYS.arrowleft?1:0))+joy.x;
+const sp=4.6,mx=(sy*f+cy*r)*sp*d,mz=(cy*f-sy*r)*sp*d,X=px+mx,Z=pz+mz;
+if(!wall(X+Math.sign(X-px)*.35,pz))px=cl(X,1,(N-1)*CS-1);if(!wall(px,Z+Math.sign(Z-pz)*.35))pz=cl(Z,1,(N-1)*CS-1);
+flick=.9+.1*Math.sin(performance.now()/90)*(Math.random()<.02?.35:1);
+for(const e of exits)if(!e.got&&hyp(e.x-px,e.z-pz)<1.9){e.got=true;score++;left+=16;beep(.5,.15,'sine',.15);beep(.75,.2,'sine',.1)}
+left-=d;return left>0};
+F.info=()=>'Exits '+score+'/6 · Time '+Math.ceil(left)+'s\nWASD move · drag or Z C to look';
+F.gameOver=()=>'The lights won. You found '+score+' of 6 exits.';
+F.draw=()=>{const L=flick,C2=c=>c.map(v=>v*L);cam(px,1.6,pz,aim.pitch,aim.yaw);if(running)buzz(true);
+B(N*CS/2,-.5,N*CS/2,N*CS,1,N*CS,C2([.42,.38,.22]));B(N*CS/2,3.5,N*CS/2,N*CS,.6,N*CS,C2([.55,.5,.32]));
+for(let z=0;z<N;z++)for(let x=0;x<N;x++)if(M[z][x])B(x*CS+CS/2,1.5,z*CS+CS/2,CS,3,CS,C2([.72,.64,.36]));
+for(const e of exits)if(!e.got){B(e.x,1.1,e.z,1.6,2.2,.3,[.3,.9,.4],0,.9);B(e.x,1.1,e.z+.4,1.2,.4,.06,[.2,.7,.3],0,.7)}
+for(let i=0;i<46;i++){const x=((i*37)%((N-2)*CS))+CS,z=((i*53)%((N-2)*CS))+CS;if(!wall(x,z))B(x,3.18,z,1.2,.08,1.2,C2([.95,.92,.75]),0,.8*L)}
+const bob=Math.sin(performance.now()/240)*.015;fpm(mul(T(.4,-.45+bob,-.85),SC(.14,.2,.14)),[.75,.68,.4])};
+return F}
+/* ============ OPEN CITY DRIVE 3D ============ */
+function CityDrive(){const F={sky:[.05,.06,.12]},SZ=240,ROAD=40,blds=[],cash=[],lamp=[];let inCar=true,car={x:0,z:0,a:0,v:0},foot={x:3,z:4},left=80;
+for(let gx=-2;gx<=2;gx++)for(let gz=-2;gz<=2;gz++){const cx=gx*ROAD+ROAD/2,cz=gz*ROAD+ROAD/2;if(hyp(cx,cz)<30)continue;const n=1+(Math.random()*2|0);for(let k=0;k<n;k++){const w=rnd(16,24),h=rnd(8,30),ox=cx+rnd(-6,6),oz=cz+rnd(-6,6);blds.push({x:ox,z:oz,w,h,d:w*rnd(.8,1.1),c:[[.16,.18,.24],[.2,.16,.2],[.14,.2,.22],[.22,.2,.16]][Math.random()*4|0]})}}
+for(let i=0;i<10;i++){let x=0,z=0,ok=false,tries=0;while(!ok&&tries++<60){x=[-ROAD*2,-ROAD,0,ROAD,ROAD*2][Math.random()*5|0]+rnd(-3,3);z=rnd(-110,110);ok=!blds.some(b=>Math.abs(b.x-x)<b.w/2+3&&Math.abs(b.z-z)<b.d/2+3)}cash.push({x,z,got:false})}
+for(let i=0;i<24;i++)lamp.push({x:i%2?6.5:-6.5,z:-110+i*10});
+const hitB=(x,z,r)=>{for(const b of blds)if(Math.abs(x-b.x)<b.w/2+r&&Math.abs(z-b.z)<b.d/2+r)return b;return null};
+F.up=d=>{if(inCar){const acc=(KEYS.w||KEYS.arrowup?1:0)-(KEYS.s||KEYS.arrowdown?1:0),st=((KEYS.a||KEYS.arrowleft?1:0)-(KEYS.d||KEYS.arrowright?1:0))+joy.x;
+car.a+=st*2.4*d*cl(Math.abs(car.v)/8,0,1)*(car.v<0?-1:1);car.v=cl(car.v+(acc*14-(KEYS.space?26:2))*d*(KEYS.space&&acc<0?-1:1),-8,26);
+const nx=car.x-Math.sin(car.a)*car.v*d,nz=car.z-Math.cos(car.a)*car.v*d;if(Math.abs(nx)<SZ/2-3&&Math.abs(nz)<SZ/2-3&&!hitB(nx,nz,2.2)){car.x=nx;car.z=nz}else{if(Math.abs(car.v)>8)beep(.15,.12,'square',.1);car.v*=-.25}
+if(KD.e){inCar=false;foot.x=car.x+Math.cos(car.a)*3;foot.z=car.z-Math.sin(car.a)*3;beep(.3,.08)}}
+else{const f2=(KEYS.w||KEYS.arrowup?1:0)-(KEYS.s||KEYS.arrowdown?1:0)+joy.y,r2=(KEYS.d?1:0)-(KEYS.a?1:0)+joy.x;aim.yaw-=((KEYS.arrowleft?1:0)-(KEYS.arrowright?1:0))*1.8*d;
+const sy=Math.sin(aim.yaw),cy=Math.cos(aim.yaw),mx=(-sy*f2+cy*r2)*6*d,mz=(-cy*f2-sy*r2)*6*d,X=cl(foot.x+mx,-SZ/2+1,SZ/2-1),Z=cl(foot.z+mz,-SZ/2+1,SZ/2-1);
+if(!hitB(X,Z,1)){foot.x=X;foot.z=Z}
+if(KD.e&&hyp(foot.x-car.x,foot.z-car.z)<5){inCar=true;beep(.35,.08)}}
+const me=inCar?car:foot;
+for(const c of cash)if(!c.got&&hyp(c.x-me.x,c.z-me.z)<3){c.got=true;score+=100;left+=8;beep(.6,.1,'sine',.15);beep(.9,.12,'sine',.1)}
+left-=d;return left>0};
+F.info=()=>'$'+(score*10)+' · Time '+Math.ceil(left)+'s · '+(inCar?'DRIVING':'ON FOOT')+' · E = enter/leave car\nWASD drive/walk · Space handbrake · collect the cash';
+F.gameOver=()=>'Time up. You collected $'+(score*10)+' across the city.';
+F.draw=()=>{if(inCar)cam(car.x-Math.sin(car.a)*9,4.6,car.z-Math.cos(car.a)*9,-.24,car.a);
+else cam(foot.x-Math.sin(aim.yaw)*5,3,foot.z-Math.cos(aim.yaw)*5,-.2,aim.yaw);
+B(0,-.5,0,SZ+60,1,SZ+60,[.07,.07,.1]);
+for(let g=-2;g<=2;g++){B(g*ROAD,-.42,0,12,.1,SZ+20,[.1,.1,.12]);B(0,-.42,g*ROAD,SZ+20,.1,12,[.1,.1,.12]);for(let t=-110;t<=110;t+=8){B(g*ROAD,-.4,t,.4,.02,2.5,[.8,.8,.6]);B(t,-.4,g*ROAD,2.5,.02,.4,[.8,.8,.6])}}
+for(const b of blds){B(b.x,b.h/2,b.z,b.w,b.h,b.d,b.c);B(b.x,b.h*.62,b.z,b.w+.2,b.h*.5,b.d+.2,[.9,.8,.4],0,.16+Math.abs(Math.sin(performance.now()/900+b.x))*.05)}
+for(const c of cash)if(!c.got){const y=1+Math.sin(performance.now()/300+c.x)*.25;B(c.x,y,c.z,1,.6,.15,[.2,.9,.4],performance.now()/400,.8);B(c.x,y,c.z,.15,.6,1,[.2,.9,.4],performance.now()/400,.8)}
+if(!inCar){B(car.x,.55,car.z,1.7,.5,3.4,red,car.a);S(car.x,1,car.z,.55,[.5,.75,.9],0,.45,.85);B(foot.x,1.6,foot.z,.9,1.8,.9,[.85,.6,.45],aim.yaw)}
+else{B(car.x,.55,car.z,1.7,.5,3.4,red,car.a);S(car.x,1,car.z,.55,[.5,.75,.9],0,.45,.85);for(const s of[-1,1])for(const e of[-1.1,1.1])S(car.x+Math.cos(car.a)*s*.8+Math.sin(car.a)*e,.35,car.z-Math.sin(car.a)*s*.8+Math.cos(car.a)*e,.34,dark)}
+for(const l of lamp){B(l.x,2.5,l.z,.15,5,.15,dark);B(l.x,5,l.z,.5,.15,.5,[1,.9,.6],0,.9)}};
+return F}
+/* ============ TENNIS 3D ============ */
+function Tennis(){const F={sky:[.35,.55,.85]};let px2=0,ax=0,b=null,wait=1,lost=0;const ai=5.2;
+const serve=dir=>{b={x:0,y:1.2,z:dir*9,vx:rnd(-2,2),vy:3,vz:-dir*10};beep(.5,.08)};
+F.up=d=>{px2=cl(px2+((KEYS.d||KEYS.arrowright?1:0)-(KEYS.a||KEYS.arrowleft?1:0))*8*d,-4.6,4.6);
+ax=cl(ax+cl(b?b.x-ax:0,-ai*d,ai*d),-4.6,4.6);
+if(!b){wait-=d;if((KD.space||KD.enter||KD.click)&&wait<=0){serve(score%2?1:-1);wait=1}return true}
+b.vy-=15*d;b.x+=b.vx*d;b.y+=b.vy*d;b.z+=b.vz*d;
+if(b.y<.2){b.y=.2;b.vy=Math.max(Math.abs(b.vy)*.78,1);beep(.22,.04,'sine',.06)}
+if(Math.abs(b.x)>5.4){b.x=cl(b.x,-5.4,5.4);b.vx*=-1}
+if(b.z<11.5&&b.z>10&&Math.abs(b.x-px2)<1.5&&b.vz>0&&b.y<2.2){b.vz*=-1.06;b.vy=Math.abs(b.vy)*.8+1.5;b.vx+=(b.x-px2)*2;score++;beep(.5,.06,'sine',.12)}
+if(b.z>-11.5&&b.z<-10&&Math.abs(b.x-ax)<1.5&&b.vz<0&&b.y<2.2){b.vz*=-1.06;b.vy=Math.abs(b.vy)*.8+1.5;b.vx+=(ax-b.x)*1.6;beep(.4,.06,'sine',.12)}
+if(Math.abs(b.z)>13){if(b.vz<0)score++;else lost++;b=null;wait=.7}
+if(score>=5){F.win=true;return false}if(lost>=5){F.win=false;return false}return true};
+F.info=()=>'You '+score+' — '+lost+' CPU · first to 5\nA D or arrows move · Space, Enter or ACTION to serve';
+F.gameOver=()=>F.win?'YOU WIN '+score+'-'+lost+'! Court is yours. — CHAD FDEV':'CPU wins '+lost+'-'+score+'. Rematch?';
+F.draw=()=>{cam(b?b.x*.25:0,7.5,13.5,-.5,0);B(0,-.5,0,40,1,60,[.14,.3,.16]);B(0,0,0,11,.2,24,blue||[.15,.4,.75]);B(0,.01,0,11,.02,.3,white);for(const t of[-6,0,6])B(t,.01,0,.15,.02,24,white);B(0,.01,12,11,.02,.3,white);B(0,.01,-12,11,.02,.3,white);B(0,.01,0,.15,.02,11.7,white);B(5.5,.01,0,.15,.02,24,white);B(-5.5,.01,0,.15,.02,24,white);
+for(let i=0;i<14;i++){C([-5.4,0,-11+i*1.6],[-5.4,.9,-11+i*1.6],.02,white);C([5.4,0,-11+i*1.6],[5.4,.9,-11+i*1.6],.02,white)}C([-5.4,.9,0],[5.4,.9,0],.05,white);for(let i=0;i<28;i++)C([-5.4+i*.4,.9,0],[-5.4+i*.4,.02,0],.008,white);
+B(px2,.9,10.5,2,.7,.3,white);S(px2,1.1,10.5,.42,[.85,.6,.45]);B(ax,.9,-10.5,2,.7,.3,[.2,.2,.25]);S(ax,1.1,-10.5,.42,[.4,.45,.55]);
+if(b)S(b.x,b.y,b.z,.22,[.85,.85,.2],.1,.22);
+for(let i=0;i<50;i++)S((i*37%40)-20,(i*23%12)-4,-((i*19%40)-25),.08,white,1,.08)};
+return F}
+/* ============ VEX DRIFT 3D (neon highway racer) ============ */
+function Drift(){const F={sky:[.03,.02,.09]};let x=0,vx=0,z=0,traffic=[],n=0;
+F.up=d=>{const st=((KEYS.a||KEYS.arrowleft?1:0)-(KEYS.d||KEYS.arrowright?1:0))+joy.x;
+vx=cl(vx+st*30*d,-15,15);if(!st&&!joy.x)vx*=Math.pow(.02,d);
+x=cl(x+vx*d,-4.5,4.5);z-=d*(24+Math.min(34,score*.45));score+=d*10;
+n-=d;if(n<0){n=1.15-Math.min(.55,score/1000);traffic.push({x:[-3,0,3][Math.random()*3|0],z:z-85})}
+traffic=traffic.filter(o=>o.z<z+12);
+for(const o of traffic){o.z+=d*4;if(Math.abs(o.x-x)<1.9&&Math.abs(o.z-z)<2.8)return false}
+return true};
+F.info=()=>'Drift score '+Math.floor(score)+' · Speed '+Math.floor(24+Math.min(34,score*.45))+'\nA D or arrows steer (touch: drag left half) · dodge the traffic';
+F.gameOver=()=>'Wrecked at '+Math.floor(score)+' points. Run it back?';
+F.draw=()=>{cam(x*.55,3.6,z+8,-.26);B(0,-.5,z-45,9.6,1,140,[.09,.09,.14]);B(0,-.46,z-45,13,.09,142,[.02,.02,.05]);
+const b=Math.floor(z/9)*9;
+for(let i=1;i>-16;i--){const q=b+i*9;B(-4.5,.02,q,.13,.02,4,[1,.4,.9],0,.9);B(4.5,.02,q,.13,.02,4,[.35,.9,1],0,.9);B(-2.25,.02,q-4.5,.09,.01,2,[.9,.9,1],0,.45);B(2.25,.02,q-4.5,.09,.01,2,[.9,.9,1],0,.45)}
+const p=Math.floor(z/20)*20;
+for(let i=1;i>-8;i--){const q=p+i*20;B(-7.6,2.4,q,.35,4.8,.35,[.1,.1,.17]);B(7.6,2.4,q,.35,4.8,.35,[.1,.1,.17]);S(-7.6,5.1,q,.24,[1,.35,.85],0,.25);S(7.6,5.1,q,.24,[.35,.9,1],0,.25)}
+for(const o of traffic){B(o.x,.6,o.z,1.8,.55,3.6,[.14,.12,.26]);S(o.x,1.05,o.z,.4,[.1,.5,.9],0,.35,.7)}
+B(x,.6,z,1.8,.55,3.7,[.9,.1,.35],-vx*.035);S(x,1.08,z,.5,[.15,.85,1],0,.45,.8);
+B(x-1.05,.35,z+1.85,.26,.14,.14,[1,.75,.2],0,1);B(x+1.05,.35,z+1.85,.26,.14,.14,[1,.75,.2],0,1);
+B(0,3.4,z-80,10,.05,50,[.15,.1,.3],0,.6)};
+return F}
+/* ============ CUBE GOLF 3D (three neon putting greens) ============ */
+function CubeGolf(){const F={sky:[.5,.72,.9]};let stroke=0,hole=0,sunk=0,charge=0,charging=false,viaKey=false;
+const holes=[{bx:0,bz:8,hx:0,hz:-8,walls:[[-6.4,0,1,17],[6.4,0,1,17],[0,-12.5,13.8,1],[0,12.5,13.8,1],[3,-3,1,7]]},
+{bx:-4,bz:10,hx:3,hz:-9,walls:[[-6.4,0,1,24],[6.4,0,1,24],[0,-13.5,13.8,1],[0,13.5,13.8,1],[-1.5,3,8,1]]},
+{bx:0,bz:12,hx:0,hz:-12,walls:[[-7,0,1,28],[7,0,1,28],[0,-14.5,15,1],[0,14.5,15,1],[-3.2,0,7.6,1],[3.2,5,7.6,1]]}];
+let W=holes[0].walls,H=holes[0],bx=H.bx,bz=H.bz,vx=0,vz=0;
+const fire=()=>{vx=-Math.sin(aim.yaw)*(4.5+charge*14);vz=-Math.cos(aim.yaw)*(4.5+charge*14);stroke++;charging=false;beep(.35,.07,'sine',.1)};
+F.up=d=>{aim.yaw+=((KEYS.z?1:0)-(KEYS.c?1:0))*2.2*d;
+if((KD.space||KD.enter||KD.click)&&!charging){charging=true;charge=viaKey?0:.45;viaKey=!!(KD.space||KD.enter)}
+else if(charging&&viaKey&&!(KEYS.space||KEYS.enter))fire();
+else if(charging&&!viaKey&&KD.click!==1)fire();
+if(charging)charge=Math.min(1,charge+d*(viaKey?.85:2));
+if(vx||vz){bx+=vx*d;bz+=vz*d;const fr=Math.pow(.12,d);vx*=fr;vz*=fr;
+for(const[wx,wz,ww,wd]of W){const hw=ww/2+.3,hd=wd/2+.3;
+if(Math.abs(bx-wx)<hw&&Math.abs(bz-wz)<hd){
+if(Math.abs(bx-wx)/hw>Math.abs(bz-wz)/hd){vx*=-.62;bx=wx+Math.sign(bx-wx)*hw}else{vz*=-.62;bz=wz+Math.sign(bz-wz)*hd}
+beep(.2,.05,'square',.06)}}
+bx=cl(bx,-6.2,6.2);bz=cl(bz,-13.3,13.3);
+if(hyp(bx-H.hx,bz-H.hz)<.6&&hyp(vx,vz)<3.6){sunk++;vx=vz=0;beep(.5,.12,'sine',.15);beep(.8,.18,'sine',.12);
+if(hole<2){hole++;H=holes[hole];W=H.walls;bx=H.bx;bz=H.bz;stroke=0}else{F.win=sunk<=6;return false}}}
+return true};
+F.info=()=>'Hole '+(hole+1)+'/3 · Strokes here '+stroke+' · Total '+sunk+'\nZ C or drag to aim · hold Space / tap ACTION to charge, release to putt';
+F.gameOver=()=>sunk<=6?'Course complete in '+sunk+' strokes! — CHAD FDEV':'Course done in '+sunk+' strokes. Try to beat 6!';
+F.draw=()=>{cam(bx-Math.sin(aim.yaw)*7,6.2,bz-Math.cos(aim.yaw)*7,-.48,aim.yaw);
+B(0,-.5,0,14.5,1,30,[.2,.5,.24]);B(0,-.44,0,13.2,.08,29,[.26,.6,.3]);
+for(const[wx,wz,ww,wd]of W)B(wx,.4,wz,ww,.8,wd,[.86,.82,.72]);
+B(H.hx,.02,H.hz,1.15,.08,1.15,[.05,.05,.06]);C([H.hx,.05,H.hz],[H.hx,1.7,H.hz],.03,white);
+B(H.hx,1,H.hz,.04,.55,.75,[.92,.18,.25],0,1);S(H.hx,1.35,H.hz-.4,.14,[.95,.3,.3],0,.12);
+const dx=-Math.sin(aim.yaw),dz=-Math.cos(aim.yaw);
+B(bx+dx*1.5,.1,bz+dz*1.5,.09,.06,1.3,[1,.8,.2],aim.yaw,.85);
+B(bx+dx*2.6,.12,bz+dz*2.6,charging?.5+charge*1.7:.06,.2,.14,charging?[1-.55*charge,.25+.55*charge,.25]:[.1,.1,.1],0,charging?.9:0);
+S(bx,.2,bz,.22,white,.06,.22)};
+return F}
+/* boot */
+reset();menu(GAMES[idx][0],GAMES[idx][1]+(PC?'':' Touch: left half moves, right half looks.'),'PLAY');requestAnimationFrame(frame);
+</script></body></html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Wolfenstein 3D (1992)</title>
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; background: #000; overflow: hidden; }
+  #WOLF > .dosbox-container { width: 100vw; height: 100vh; }
+  #WOLF > .dosbox-container > .dosbox-overlay { background: radial-gradient(circle at 50% 35%, #171d10 0%, #050703 70%); }
+  #WOLF > .dosbox-container > .dosbox-overlay > .dosbox-start {
+    border-radius: 17px;
+    border: 2px solid rgba(132, 204, 22, 0.7);
+    background-color: rgba(10, 14, 4, 0.8);
+    color: #bef264;
+    font: bold 15px/1.4 Verdana, sans-serif;
+    padding: 8px 10px;
+    text-align: center;
+    width: 14em;
+    margin: 0 auto;
+    cursor: pointer;
+  }
+  #WOLF > .dosbox-container > .dosbox-overlay > .dosbox-start:hover { background-color: rgba(63, 98, 18, 0.85); color: #fff; }
+  #WOLF > .dosbox-container > .dosbox-overlay > .dosbox-message {
+    color: #94a3b8; font: 12px Verdana, sans-serif;
+  }
+</style>
+<script src="../_dosbox/js-dos-api.js"></script>
+</head>
+<body>
+<div id="WOLF" class="dosbox-default"></div>
+<script>
+  var dosbox_WOLF = new Dosbox({
+    id: "WOLF",
+    onload: function (dosbox) {
+      dosbox_WOLF.run("../_dosbox/wolf.zip", "./WOLF3D.EXE");
+    },
+    onrun: function (dosbox, app) {
+      document.title = "Wolfenstein 3D — running";
+    }
+  });
+</script>
+</body>
+</html>

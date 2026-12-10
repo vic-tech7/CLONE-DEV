@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>DOOM (1993)</title>
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; background: #000; overflow: hidden; }
+  #DOOM > .dosbox-container { width: 100vw; height: 100vh; }
+  #DOOM > .dosbox-container > .dosbox-overlay { background: radial-gradient(circle at 50% 35%, #3a0d0d 0%, #0a0202 70%); }
+  #DOOM > .dosbox-container > .dosbox-overlay > .dosbox-start {
+    border-radius: 17px;
+    border: 2px solid rgba(239, 68, 68, 0.7);
+    background-color: rgba(20, 4, 4, 0.8);
+    color: #fca5a5;
+    font: bold 15px/1.4 Verdana, sans-serif;
+    padding: 8px 10px;
+    text-align: center;
+    width: 14em;
+    margin: 0 auto;
+    cursor: pointer;
+  }
+  #DOOM > .dosbox-container > .dosbox-overlay > .dosbox-start:hover { background-color: rgba(153, 27, 27, 0.85); color: #fff; }
+  #DOOM > .dosbox-container > .dosbox-overlay > .dosbox-message {
+    color: #94a3b8; font: 12px Verdana, sans-serif;
+  }
+</style>
+<script src="../_dosbox/js-dos-api.js"></script>
+</head>
+<body>
+<div id="DOOM" class="dosbox-default"></div>
+<script>
+  var dosbox_DOOM = new Dosbox({
+    id: "DOOM",
+    onload: function (dosbox) {
+      dosbox_DOOM.run("../_dosbox/doom.zip", "./DOOM.EXE");
+    },
+    onrun: function (dosbox, app) {
+      document.title = "DOOM — running";
+    }
+  });
+</script>
+</body>
+</html>
